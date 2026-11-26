@@ -30,7 +30,7 @@ TypeScript/Node (CLI + core library), VS Code extension via the same core, plain
 VS Code extension wrapping the shared core library; core is a standalone npm package (envdiff-core) so the CLI, extension, and web report all reuse it
 
 ## Steps
-- [ ] 1. Scaffold npm workspace: packages/core, packages/cli, packages/vscode-ext, packages/web; add vitest and a sample fixture project
+- [x] 1. Scaffold npm workspace: packages/core, packages/cli, packages/vscode-ext, packages/web; add vitest and a sample fixture project
 - [ ] 2. Implement comment-preserving .env parser in core with tests (quotes, comments, blank lines, ordering)
 - [ ] 3. Implement lint checks (duplicates, unquoted values, trailing whitespace, empty values) with tests
 - [ ] 4. Implement multi-file drift matrix builder (keys × environments, status only) with tests

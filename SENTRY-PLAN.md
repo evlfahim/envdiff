@@ -44,5 +44,5 @@ VS Code extension wrapping the shared core library; core is a standalone npm pac
 - [x] 12. Write README with quickstart, CLI usage, report export, and plugin-wrapping instructions
 - [x] 13. Fix the isMain/bin guard so `npx envdiff` and `./node_modules/.bin/envdiff` actually run the CLI
 - [x] 14. Make `envdiff packages` exit 2 with an error for a nonexistent root instead of printing an empty table
-- [ ] 15. Print absolute .env paths in `envdiff packages` output
+- [x] 15. Print absolute .env paths in `envdiff packages` output
 - [ ] 16. Document or automate copying report.json into packages/web/dist (or serve the repo root) for the web viewer

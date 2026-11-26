@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync, realpathSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { resolve, isAbsolute } from 'node:path';
 import { basename } from 'node:path';
 import {
   resolveMonorepo,
@@ -174,9 +174,10 @@ export function run(argv: string[]): number {
         if (!existsSync(root)) throw new Error(`Root directory does not exist: ${root}`);
         if (!statSync(root).isDirectory()) throw new Error(`Root is not a directory: ${root}`);
         const packages = resolveMonorepo(root);
+        const abs = (p: string) => (isAbsolute(p) ? p : resolve(process.cwd(), p));
         const lines: string[] = ['| Package | .env |', '| --- | --- |'];
         for (const pkg of packages) {
-          lines.push(`| ${pkg.name} | ${pkg.envFile ?? '(none)'} |`);
+          lines.push(`| ${pkg.name} | ${pkg.envFile ? abs(pkg.envFile) : '(none)'} |`);
         }
         writeOut(opts.out, lines.join('\n'));
         return EXIT_OK;

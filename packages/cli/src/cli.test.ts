@@ -105,8 +105,13 @@ describe('packages command', () => {
       mkdirSync(join(root, 'packages', 'api'), { recursive: true });
       writeFileSync(join(root, 'packages', 'api', 'package.json'), JSON.stringify({ name: '@scope/api' }));
       writeFileSync(join(root, 'packages', 'api', '.env'), 'B=2\n');
-      const code = run(['packages', root]);
+      const out = join(root, 'out.md');
+      const code = run(['packages', root, '--out', out]);
       expect(code).toBe(0);
+      const content = readFileSync(out, 'utf8');
+      expect(content).toContain(join(root, 'packages', 'api', '.env'));
+      expect(content).toContain(join(root, '.env'));
+      expect(content).toContain(`| @scope/api | ${join(root, 'packages', 'api', '.env')} |`);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

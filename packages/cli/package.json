@@ -1,0 +1,22 @@
+{
+  "name": "envdiff-cli",
+  "version": "0.1.0",
+  "description": "CLI for EnvDiff",
+  "type": "module",
+  "bin": {
+    "envdiff": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "envdiff-core": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

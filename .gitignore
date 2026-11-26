@@ -29,3 +29,6 @@ __pycache__/
 .env.*
 !.env.example
 .DS_Store
+# sample fixture files are committed intentionally
+!fixtures/**/.env
+!fixtures/**/.env.*

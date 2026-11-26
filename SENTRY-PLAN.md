@@ -40,5 +40,5 @@ VS Code extension wrapping the shared core library; core is a standalone npm pac
 - [x] 8. Add monorepo nearest-.env resolution and per-package scoping with tests
 - [x] 9. Add CI mode (--fail-on-drift) and GitHub Actions workflow example
 - [x] 10. Build web report viewer from JSON export (static, no backend)
-- [ ] 11. Build VS Code extension: drift panel, inline warnings, key autocomplete, reusing envdiff-core
+- [x] 11. Build VS Code extension: drift panel, inline warnings, key autocomplete, reusing envdiff-core
 - [ ] 12. Write README with quickstart, CLI usage, report export, and plugin-wrapping instructions

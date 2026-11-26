@@ -28,3 +28,18 @@ npx envdiff check .env .env.production --fail-on-drift
 ```
 
 A GitHub Actions example workflow lives at `.github/workflows/envdiff-ci.yml`.
+
+## Web report viewer
+
+`packages/web` is a static, no-backend viewer for EnvDiff JSON exports.
+
+```sh
+npm run build --workspace packages/web
+# generate a report
+npx envdiff report .env .env.production --format json --out report.json
+# serve the built viewer (e.g. from packages/web/dist)
+npx serve packages/web/dist
+# open http://localhost:3000/?report=report.json
+```
+
+The viewer loads the JSON report via `?report=<path>`, validates it, and renders the drift matrix and lint sections. It never renders values — only key names, statuses, and fingerprint lengths.

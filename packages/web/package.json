@@ -4,7 +4,7 @@
   "description": "Static web report viewer for EnvDiff JSON exports",
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && cp -r public/. dist/",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

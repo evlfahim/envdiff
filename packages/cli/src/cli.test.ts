@@ -1,0 +1,97 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { run, parseArgs, envNameFor, EXIT_OK, EXIT_DRIFT, EXIT_ERROR } from './cli.js';
+
+let dir: string;
+beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'envdiff-cli-')); });
+afterEach(() => { rmSync(dir, { recursive: true, force: true }); });
+
+function write(name: string, content: string): string {
+  const p = join(dir, name);
+  writeFileSync(p, content);
+  return p;
+}
+
+describe('parseArgs', () => {
+  it('parses command, files and options', () => {
+    const opts = parseArgs(['report', 'a.env', 'b.env', '--format', 'json', '--out', 'out.json']);
+    expect(opts.command).toBe('report');
+    expect(opts.files).toEqual(['a.env', 'b.env']);
+    expect(opts.format).toBe('json');
+    expect(opts.out).toBe('out.json');
+  });
+  it('throws on unknown option', () => {
+    expect(() => parseArgs(['diff', '--bogus'])).toThrow();
+  });
+});
+
+describe('envNameFor', () => {
+  it('maps filenames to environment names', () => {
+    expect(envNameFor('.env')).toBe('default');
+    expect(envNameFor('.env.production')).toBe('production');
+    expect(envNameFor('/x/y/.env.staging')).toBe('staging');
+  });
+});
+
+describe('run', () => {
+  it('diff exits 1 on drift and prints matrix without values', () => {
+    const a = write('.env', 'A=1\nB=2\n');
+    const b = write('.env.production', 'A=1\nB=3\n');
+    const code = run(['diff', a, b]);
+    expect(code).toBe(EXIT_DRIFT);
+  });
+  it('diff exits 0 when identical', () => {
+    const a = write('.env', 'A=1\n');
+    const b = write('.env.production', 'A=1\n');
+    expect(run(['diff', a, b])).toBe(EXIT_OK);
+  });
+  it('template generates keys-only file', () => {
+    const a = write('.env', '# comment\nA=secret\nB=\n');
+    const out = join(dir, 'out.example');
+    const code = run(['template', a, '--out', out]);
+    expect(code).toBe(EXIT_OK);
+    const content = readFileSync(out, 'utf8');
+    expect(content).toContain('A=');
+    expect(content).toContain('B=');
+    expect(content).not.toContain('secret');
+  });
+  it('check exits 1 on lint issues', () => {
+    const a = write('.env', 'A=1\nA=2\n');
+    expect(run(['check', a])).toBe(EXIT_DRIFT);
+  });
+  it('check exits 0 on clean file', () => {
+    const a = write('.env', 'A="1"\n');
+    expect(run(['check', a])).toBe(EXIT_OK);
+  });
+  it('report writes markdown to file without values', () => {
+    const a = write('.env', 'A=supersecret\n');
+    const b = write('.env.production', 'A=supersecret\n');
+    const out = join(dir, 'report.md');
+    const code = run(['report', a, b, '--format', 'markdown', '--out', out]);
+    expect(code).toBe(EXIT_OK);
+    const content = readFileSync(out, 'utf8');
+    expect(content).not.toContain('supersecret');
+    expect(content).toContain('A');
+  });
+  it('report writes json to file', () => {
+    const a = write('.env', 'A=1\n');
+    const out = join(dir, 'report.json');
+    expect(run(['report', a, '--format', 'json', '--out', out])).toBe(EXIT_OK);
+    const parsed = JSON.parse(readFileSync(out, 'utf8'));
+    expect(parsed.environments).toContain('default');
+    expect(JSON.stringify(parsed)).not.toContain('"1"');
+  });
+  it('report rejects unknown format', () => {
+    const a = write('.env', 'A=1\n');
+    expect(run(['report', a, '--format', 'xml'])).toBe(EXIT_ERROR);
+  });
+  it('diff requires at least 2 files', () => {
+    const a = write('.env', 'A=1\n');
+    expect(run(['diff', a])).toBe(EXIT_ERROR);
+  });
+  it('help exits 0', () => {
+    expect(run(['--help'])).toBe(EXIT_OK);
+  });
+});

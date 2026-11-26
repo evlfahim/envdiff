@@ -1,10 +1,38 @@
 # EnvDiff
 
-Local-first CLI and VS Code extension that compares `.env` files across projects and environments, flags missing/mismatched keys by key name (never values), and exports a safe redacted report.
+**Local-first CLI and VS Code extension that compares `.env` files across projects and environments — flagging missing/mismatched keys by key name (never values) and exporting a safe redacted report.**
 
-Raw `diff` shows values and line noise; EnvDiff turns config drift into a readable keys × environments matrix — key names and statuses only, never values.
+Raw `diff` shows values and line noise. EnvDiff turns config drift into a readable keys × environments matrix — key names and statuses only, never values.
 
-## Quickstart
+> No screenshots yet — `docs/screenshots/` is empty. Contributions welcome.
+
+## Why EnvDiff vs. the alternatives
+
+| Tool | What it does | What it misses |
+| --- | --- | --- |
+| Raw `diff` | Line-by-line text comparison | Shows values and line noise; no readable drift matrix |
+| dotenv-diff | Scans code references | Does not compare `.env` files across environments |
+| Luv-Goel/dotenv | Diffs two files | No safe report, no redaction guarantees, no VS Code integration |
+| vscode-dotenv-diff | Checks missing/unused keys vs. one `.env` | Not multi-environment drift |
+| ubgo/dotenv | Comment-preserving parser | No cross-environment comparison or safe export |
+| **EnvDiff** | Multi-environment drift matrix, redacted reports, lint, monorepo support, VS Code extension, CI gating | — |
+
+## Features
+
+- Comment-preserving `.env` parser (quotes, comments, blank lines, ordering)
+- Multi-environment drift matrix: keys × environments, status only (missing / changed / empty)
+- Redacted comparison: key names + optional hash/length fingerprints — never values
+- Safe report export: Markdown / HTML / JSON, values stripped, safe to commit or share
+- `.env.example` template generation (keys only)
+- Lint checks: duplicate keys, unquoted values, trailing whitespace, empty values
+- Monorepo support: nearest-`.env` resolution per package
+- VS Code extension: inline warnings, key autocomplete, drift panel
+- CI mode: exit non-zero on drift for pipeline gating
+- Library API (`envdiff-core`) so the CLI, extension, and web viewer all reuse one core
+
+## Install and run
+
+Requires Node.js >= 18.
 
 ```sh
 npm install
@@ -20,8 +48,6 @@ npx envdiff check fixtures/sample-project/.env fixtures/sample-project/.env.prod
 npx envdiff report fixtures/sample-project/.env fixtures/sample-project/.env.production --format markdown --out report.md
 ```
 
-Requires Node.js >= 18.
-
 ## CLI usage
 
 ```
@@ -34,13 +60,7 @@ envdiff report <files...> [--format markdown|html|json] [--out F]
 envdiff packages <root>            List monorepo packages and their nearest .env
 ```
 
-Options:
-
-- `--format <fmt>` — report format (default: `markdown`)
-- `--out <file>` — write output to file instead of stdout
-- `--fail-on-drift` — exit non-zero on drift (default for `check`/`diff`; opt-in for `report`)
-- `--no-fail-on-drift` — never exit non-zero on drift (lint issues still fail `check`)
-- `-h, --help` — show help
+Options: `--format <fmt>`, `--out <file>`, `--fail-on-drift`, `--no-fail-on-drift`, `-h, --help`.
 
 Exit codes: `0` = clean, `1` = drift/issues found, `2` = error.
 
@@ -68,8 +88,6 @@ npx envdiff report .env .env.production --format markdown --out report.md
 npx envdiff report .env .env.production --format html --out report.html
 npx envdiff report .env .env.production --format json --out report.json
 ```
-
-The JSON export can be rendered by the static web viewer (see below).
 
 ## CI mode
 
@@ -103,10 +121,17 @@ The viewer loads the JSON report via `?report=<path>`, validates it, and renders
 
 - **Inline warnings**: lint diagnostics (duplicates, unquoted values, trailing whitespace, empty values) on `.env` files, never showing values.
 - **Key autocomplete**: completions for keys found across workspace `.env` files; missing keys are sorted first.
-- **Drift panel**: `EnvDiff: Show Drift Panel` command opens a webview with the keys × environments drift matrix (status only, no values).
+- **Drift panel**: `EnvDiff: Show Drift Panel` opens a webview with the keys × environments drift matrix (status only, no values).
 - `EnvDiff: Refresh Diagnostics` re-runs lint diagnostics.
 
 Build: `npm run build --workspace=packages/vscode-ext`. Install locally with `code --install-extension` after packaging, or press F5 in the extension folder.
+
+## Tests
+
+```sh
+npm test           # all workspace tests
+npm run typecheck  # typecheck all packages
+```
 
 ## Plugin-wrapping instructions
 

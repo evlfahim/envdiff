@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseEnv } from './parser';
+import { parseEnv } from './parser.js';
 
 describe('parseEnv', () => {
   it('parses simple key=value pairs', () => {
@@ -12,10 +12,10 @@ describe('parseEnv', () => {
   it('preserves comments, blank lines, ordering', () => {
     const text = '# header\nA=1\n\n# mid\nB=2\n';
     const p = parseEnv(text);
-    expect(p.lines.map(l => l.type)).toEqual(['comment', 'entry', 'blank', 'comment', 'entry']);
+    expect(p.lines.map((l) => l.type)).toEqual(['comment', 'entry', 'blank', 'comment', 'entry']);
     expect(p.lines[0]).toMatchObject({ type: 'comment', text: 'header' });
     expect(p.lines[3]).toMatchObject({ type: 'comment', text: 'mid' });
-    expect(p.entries.map(e => e.key)).toEqual(['A', 'B']);
+    expect(p.entries.map((e) => e.key)).toEqual(['A', 'B']);
   });
 
   it('handles double quotes with escapes', () => {

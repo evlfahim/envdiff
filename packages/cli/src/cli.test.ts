@@ -112,3 +112,30 @@ describe('packages command', () => {
     }
   });
 });
+
+describe('CI mode (--fail-on-drift / --no-fail-on-drift)', () => {
+  it('report exits 1 on drift with --fail-on-drift', () => {
+    const a = write('.env', 'A=1\n');
+    const b = write('.env.production', 'A=2\n');
+    expect(run(['report', a, b, '--fail-on-drift'])).toBe(EXIT_DRIFT);
+  });
+  it('report exits 0 on drift without --fail-on-drift', () => {
+    const a = write('.env', 'A=1\n');
+    const b = write('.env.production', 'A=2\n');
+    expect(run(['report', a, b])).toBe(EXIT_OK);
+  });
+  it('diff exits 0 on drift with --no-fail-on-drift', () => {
+    const a = write('.env', 'A=1\n');
+    const b = write('.env.production', 'A=2\n');
+    expect(run(['diff', a, b, '--no-fail-on-drift'])).toBe(EXIT_OK);
+  });
+  it('check exits 1 on lint issues even with --no-fail-on-drift', () => {
+    const a = write('.env', 'A=1\nA=2\n');
+    expect(run(['check', a, '--no-fail-on-drift'])).toBe(EXIT_DRIFT);
+  });
+  it('check exits 0 on drift with --no-fail-on-drift', () => {
+    const a = write('.env', 'A="1"\n');
+    const b = write('.env.production', 'A="2"\n');
+    expect(run(['check', a, b, '--no-fail-on-drift'])).toBe(EXIT_OK);
+  });
+});

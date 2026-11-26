@@ -18,3 +18,13 @@ Local-first CLI and VS Code extension that compares .env files across projects a
 - `npm run typecheck` — typecheck all packages
 
 See SENTRY-PLAN.md for the full roadmap.
+
+## CI mode
+
+`envdiff check` and `envdiff diff` exit non-zero on drift by default. Use `--fail-on-drift` to opt into drift gating for `report`, or `--no-fail-on-drift` to disable drift gating (lint issues still fail `check`).
+
+```sh
+npx envdiff check .env .env.production --fail-on-drift
+```
+
+A GitHub Actions example workflow lives at `.github/workflows/envdiff-ci.yml`.

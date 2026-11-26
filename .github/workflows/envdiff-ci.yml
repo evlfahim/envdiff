@@ -1,0 +1,28 @@
+name: EnvDiff CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  envdiff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: EnvDiff drift check
+        run: npx envdiff check .env .env.production --fail-on-drift
+      - name: Export safe report (optional artifact)
+        if: always()
+        run: npx envdiff report .env .env.production --format markdown --out envdiff-report.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: envdiff-report
+          path: envdiff-report.md

@@ -20,6 +20,7 @@ export interface CliOptions {
   format?: string;
   out?: string;
   failOnDrift?: boolean;
+  noFailOnDrift?: boolean;
   help?: boolean;
 }
 
@@ -41,7 +42,8 @@ Usage:
 Options:
   --format <fmt>   Report format (default: markdown)
   --out <file>     Write output to file instead of stdout
-  --fail-on-drift  Exit non-zero on drift (default for check/diff)
+  --fail-on-drift  Exit non-zero on drift (default for check/diff; opt-in for report)
+  --no-fail-on-drift  Never exit non-zero on drift (overrides default for check/diff)
   -h, --help       Show this help
 
 Exit codes: 0 = clean, 1 = drift/issues found, 2 = error
@@ -65,6 +67,7 @@ export function parseArgs(argv: string[]): CliOptions {
     else if (a === '--out') opts.out = args.shift();
     else if (a.startsWith('--out=')) opts.out = a.slice('--out='.length);
     else if (a === '--fail-on-drift') opts.failOnDrift = true;
+    else if (a === '--no-fail-on-drift') opts.noFailOnDrift = true;
     else if (a === '-h' || a === '--help') opts.help = true;
     else if (a.startsWith('-')) throw new Error(`Unknown option: ${a}`);
     else opts.files.push(a);
@@ -137,6 +140,7 @@ export function run(argv: string[]): number {
         const envs: Record<string, ParsedEnv> = {};
         for (const [name, text] of Object.entries(texts)) envs[name] = parseEnv(text);
         writeOut(opts.out, matrixTable(envs));
+        if (opts.noFailOnDrift) return EXIT_OK;
         return hasDrift(envs) ? EXIT_DRIFT : EXIT_OK;
       }
       case 'template': {
@@ -158,7 +162,7 @@ export function run(argv: string[]): number {
             process.stderr.write(`[${name}] [${issue.severity}] line ${issue.line}: ${issue.message}\n`);
           }
         }
-        const drift = opts.files.length >= 2 && hasDrift(envs);
+        const drift = opts.files.length >= 2 && hasDrift(envs) && !opts.noFailOnDrift;
         if (drift) process.stderr.write('Drift detected across environments.\n');
         return issues > 0 || drift ? EXIT_DRIFT : EXIT_OK;
       }
@@ -184,6 +188,14 @@ export function run(argv: string[]): number {
         else if (format === 'json') content = toJson(report);
         else throw new Error(`Unknown format "${format}" (expected markdown|html|json)`);
         writeOut(opts.out, content);
+        if (opts.failOnDrift && opts.files.length >= 2) {
+          const envs: Record<string, ParsedEnv> = {};
+          for (const [name, text] of Object.entries(texts)) envs[name] = parseEnv(text);
+          if (hasDrift(envs)) {
+            process.stderr.write('Drift detected across environments.\n');
+            return EXIT_DRIFT;
+          }
+        }
         return EXIT_OK;
       }
       default:

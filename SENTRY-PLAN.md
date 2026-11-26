@@ -36,7 +36,7 @@ VS Code extension wrapping the shared core library; core is a standalone npm pac
 - [x] 4. Implement multi-file drift matrix builder (keys × environments, status only) with tests
 - [x] 5. Implement redaction/fingerprint logic (key names + hash/length, never values) with tests
 - [x] 6. Implement safe report exporters (Markdown, HTML, JSON) with tests verifying no values leak
-- [ ] 7. Implement CLI commands: diff, matrix, template, check, report --format with exit codes
+- [x] 7. Implement CLI commands: diff, matrix, template, check, report --format with exit codes
 - [ ] 8. Add monorepo nearest-.env resolution and per-package scoping with tests
 - [ ] 9. Add CI mode (--fail-on-drift) and GitHub Actions workflow example
 - [ ] 10. Build web report viewer from JSON export (static, no backend)

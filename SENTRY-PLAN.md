@@ -33,7 +33,7 @@ VS Code extension wrapping the shared core library; core is a standalone npm pac
 - [x] 1. Scaffold npm workspace: packages/core, packages/cli, packages/vscode-ext, packages/web; add vitest and a sample fixture project
 - [x] 2. Implement comment-preserving .env parser in core with tests (quotes, comments, blank lines, ordering)
 - [x] 3. Implement lint checks (duplicates, unquoted values, trailing whitespace, empty values) with tests
-- [ ] 4. Implement multi-file drift matrix builder (keys × environments, status only) with tests
+- [x] 4. Implement multi-file drift matrix builder (keys × environments, status only) with tests
 - [ ] 5. Implement redaction/fingerprint logic (key names + hash/length, never values) with tests
 - [ ] 6. Implement safe report exporters (Markdown, HTML, JSON) with tests verifying no values leak
 - [ ] 7. Implement CLI commands: diff, matrix, template, check, report --format with exit codes

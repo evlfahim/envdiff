@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { basename } from 'node:path';
 import {
   resolveMonorepo,
@@ -208,8 +210,18 @@ export function run(argv: string[]): number {
   }
 }
 
-// Run when executed directly
-const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
-if (isMain) {
+// Run when executed directly (bin symlink, relative path, or absolute path)
+function isMainModule(): boolean {
+  const argv1 = process.argv[1];
+  if (!argv1) return false;
+  try {
+    const self = realpathSync(fileURLToPath(import.meta.url));
+    const invoked = realpathSync(resolve(argv1));
+    return self === invoked;
+  } catch {
+    return false;
+  }
+}
+if (isMainModule()) {
   process.exit(run(process.argv.slice(2)));
 }

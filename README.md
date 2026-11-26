@@ -88,9 +88,12 @@ A GitHub Actions example workflow lives at `.github/workflows/envdiff-ci.yml`.
 ```sh
 npm run build --workspace packages/web
 npx envdiff report .env .env.production --format json --out report.json
+npm run copy-report --workspace packages/web -- report.json
 npx serve packages/web/dist
 # open http://localhost:3000/?report=report.json
 ```
+
+`npm run copy-report --workspace packages/web -- <report.json> [dest-name]` validates the JSON (parses, has a `title`) and copies it into `packages/web/dist/`, so the static viewer can fetch it. It exits 2 with a clear error for missing/invalid/non-report files or path-like dest names. Alternatively, serve the repo root (`npx serve .`) and open `/packages/web/?report=report.json` — but copying into `dist/` is the recommended path.
 
 The viewer loads the JSON report via `?report=<path>`, validates it, and renders the drift matrix and lint sections. It never renders values — only key names, statuses, and fingerprint lengths.
 

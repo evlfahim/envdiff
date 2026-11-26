@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && cp -r public/. dist/",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "copy-report": "node scripts/copy-report.mjs"
   },
   "dependencies": {
     "envdiff-core": "*"

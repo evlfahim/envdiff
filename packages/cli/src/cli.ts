@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, realpathSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { basename } from 'node:path';
@@ -171,6 +171,8 @@ export function run(argv: string[]): number {
       case 'packages': {
         if (opts.files.length !== 1) throw new Error('packages requires exactly 1 root directory');
         const root = opts.files[0];
+        if (!existsSync(root)) throw new Error(`Root directory does not exist: ${root}`);
+        if (!statSync(root).isDirectory()) throw new Error(`Root is not a directory: ${root}`);
         const packages = resolveMonorepo(root);
         const lines: string[] = ['| Package | .env |', '| --- | --- |'];
         for (const pkg of packages) {

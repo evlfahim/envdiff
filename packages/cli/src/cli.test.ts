@@ -111,6 +111,16 @@ describe('packages command', () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it('exits 2 with an error for a nonexistent root', () => {
+    const root = join(tmpdir(), 'envdiff-does-not-exist-' + Date.now());
+    expect(run(['packages', root])).toBe(EXIT_ERROR);
+  });
+
+  it('exits 2 with an error when root is a file', () => {
+    const f = write('.env', 'A=1\n');
+    expect(run(['packages', f])).toBe(EXIT_ERROR);
+  });
 });
 
 describe('CI mode (--fail-on-drift / --no-fail-on-drift)', () => {

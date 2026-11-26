@@ -43,3 +43,14 @@ npx serve packages/web/dist
 ```
 
 The viewer loads the JSON report via `?report=<path>`, validates it, and renders the drift matrix and lint sections. It never renders values — only key names, statuses, and fingerprint lengths.
+
+## VS Code extension
+
+`packages/vscode-ext` (`envdiff-vscode`) reuses `envdiff-core`. Features:
+
+- **Inline warnings**: lint diagnostics (duplicates, unquoted values, trailing whitespace, empty values) on `.env` files, never showing values.
+- **Key autocomplete**: completions for keys found across workspace `.env` files; missing keys are sorted first.
+- **Drift panel**: `EnvDiff: Show Drift Panel` command opens a webview with the keys × environments drift matrix (status only, no values).
+- `EnvDiff: Refresh Diagnostics` re-runs lint diagnostics.
+
+Build: `npm run build --workspace=packages/vscode-ext`. Install locally with `code --install-extension` after packaging, or press F5 in the extension folder.

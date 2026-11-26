@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run, parseArgs, envNameFor, EXIT_OK, EXIT_DRIFT, EXIT_ERROR } from './cli.js';
@@ -93,5 +93,22 @@ describe('run', () => {
   });
   it('help exits 0', () => {
     expect(run(['--help'])).toBe(EXIT_OK);
+  });
+});
+
+describe('packages command', () => {
+  it('lists monorepo packages with nearest .env', () => {
+    const root = mkdtempSync(join(tmpdir(), 'envdiff-cli-mono-'));
+    try {
+      writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'root-pkg', workspaces: ['packages/*'] }));
+      writeFileSync(join(root, '.env'), 'A=1\n');
+      mkdirSync(join(root, 'packages', 'api'), { recursive: true });
+      writeFileSync(join(root, 'packages', 'api', 'package.json'), JSON.stringify({ name: '@scope/api' }));
+      writeFileSync(join(root, 'packages', 'api', '.env'), 'B=2\n');
+      const code = run(['packages', root]);
+      expect(code).toBe(0);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

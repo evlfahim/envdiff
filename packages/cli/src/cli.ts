@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import {
+  resolveMonorepo,
   parseEnv,
   lintEnv,
   buildDriftMatrix,
@@ -35,6 +36,7 @@ Usage:
   envdiff check <files...>           Lint + drift check (CI mode)
   envdiff report <files...> [--format markdown|html|json] [--out F]
                                     Export a safe redacted report
+  envdiff packages <root>            List monorepo packages and their nearest .env
 
 Options:
   --format <fmt>   Report format (default: markdown)
@@ -159,6 +161,17 @@ export function run(argv: string[]): number {
         const drift = opts.files.length >= 2 && hasDrift(envs);
         if (drift) process.stderr.write('Drift detected across environments.\n');
         return issues > 0 || drift ? EXIT_DRIFT : EXIT_OK;
+      }
+      case 'packages': {
+        if (opts.files.length !== 1) throw new Error('packages requires exactly 1 root directory');
+        const root = opts.files[0];
+        const packages = resolveMonorepo(root);
+        const lines: string[] = ['| Package | .env |', '| --- | --- |'];
+        for (const pkg of packages) {
+          lines.push(`| ${pkg.name} | ${pkg.envFile ?? '(none)'} |`);
+        }
+        writeOut(opts.out, lines.join('\n'));
+        return EXIT_OK;
       }
       case 'report': {
         if (opts.files.length < 1) throw new Error('report requires at least 1 file');
